@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleção de Eletrônicos</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <div class="topo">
+            <div class="menu-superior">
+                <button onclick="alert('Sobre a loja: Somos uma loja de eletrônicos com foco em qualidade e inovação!')">Sobre a Loja</button>
+                <button onclick="window.location.href='index.html'">Eletrônicos</button>
+                <button onclick="window.location.href='carrinho.html'">Enviar Pedido</button>
+            </div>
+            <img src="img/Logo.jpg" alt="Loja de Eletrônicos" style="max-width: 200px;">
+        </div>
+
+        <div class="conteudo">
+            <h2>Escolha seus Eletrônicos</h2>
+            <div class="produto" style="display: flex; align-items: center; margin-bottom: 20px;">
+                <img src="img/LapTop.webp" alt="LapTop" style="width: 100px; height: 100px; margin-right: 20px;">
+                <div style="flex: 1;">
+                    <span>LapTop</span><br>
+                    <span>Preço: R$ 5000,00</span>
+                </div>
+                <input type="number" id="quantidade-LapTop" min="0" value="0" style="margin: 0 20px; width: 60px;">
+                <button onclick="adicionarAoCarrinho('LapTop', 'quantidade-LapTop', 'img/LapTop.webp', 5000)" style="padding: 5px 10px;">Adicionar ao Carrinho</button>
+            </div>
+            <div class="produto" style="display: flex; align-items: center; margin-bottom: 20px;">
+                <img src="img/Monitor.jpg" alt="Monitor" style="width: 100px; height: 100px; margin-right: 20px;">
+                <div style="flex: 1;">
+                    <span>Monitor</span><br>
+                    <span>Preço: R$ 2000,00</span>
+                </div>
+                <input type="number" id="quantidade-Monitor" min="0" value="0" style="margin: 0 20px; width: 60px;">
+                <button onclick="adicionarAoCarrinho('Monitor', 'quantidade-Monitor', 'img/Monitor.jpg', 2000)" style="padding: 5px 10px;">Adicionar ao Carrinho</button>
+            </div>
+            <div class="produto" style="display: flex; align-items: center; margin-bottom: 20px;">
+                <img src="img/PC Para Trabalho.png" alt="PC Para Trabalho" style="width: 100px; height: 100px; margin-right: 20px;">
+                <div style="flex: 1;">
+                    <span>PC Para Trabalho</span><br>
+                    <span>Preço: R$ 10000,00</span>
+                </div>
+                <input type="number" id="quantidade-PC-Para-Trabalho" min="0" value="0" style="margin: 0 20px; width: 60px;">
+                <button onclick="adicionarAoCarrinho('PC Para Trabalho', 'quantidade-PC-Para-Trabalho', 'img/PC Para Trabalho.png', 10000)" style="padding: 5px 10px;">Adicionar ao Carrinho</button>
+            </div>
+            <div class="produto" style="display: flex; align-items: center; margin-bottom: 20px;">
+                <img src="img/PC+Fone+Perifericos.jpg" alt="PC e Periféricos" style="width: 100px; height: 100px; margin-right: 20px;">
+                <div style="flex: 1;">
+                    <span>PC e Periféricos</span><br>
+                    <span>Preço: R$ 10000,00</span>
+                </div>
+                <input type="number" id="quantidade-PC-e-Perifericos" min="0" value="0" style="margin: 0 20px; width: 60px;">
+                <button onclick="adicionarAoCarrinho('PC e Periféricos', 'quantidade-PC-e-Perifericos', 'img/PC+Fone+Perifericos.jpg', 10000)" style="padding: 5px 10px;">Adicionar ao Carrinho</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        function adicionarAoCarrinho(nome, inputId, imagem, preco) {
+            const quantidade = parseInt(document.getElementById(inputId).value);
+            if (quantidade > 0) {
+                let carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+                const itemExistente = carrinho.find(item => item.nome === nome);
+                if (itemExistente) {
+                    itemExistente.quantidade += quantidade;
+                } else {
+                    carrinho.push({ nome, quantidade, preco, imagem });
+                }
+                localStorage.setItem('carrinho', JSON.stringify(carrinho));
+                console.log('Carrinho atualizado:', carrinho);
+                alert(`${nome} (Quantidade: ${quantidade}) adicionado ao carrinho!`);
+                document.getElementById(inputId).value = 0;
+            } else {
+                alert('Por favor, selecione uma quantidade válida (maior que 0).');
+            }
+        }
+    </script>
+</body>
+</html>

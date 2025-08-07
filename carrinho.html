@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho de Compras</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <div class="topo">
+            <div class="menu-superior">
+                <button onclick="alert('Sobre a loja: Somos uma loja de eletrônicos com foco em qualidade e inovação!')">Sobre a Loja</button>
+                <button onclick="window.location.href='index.html'">Eletrônicos</button>
+                <button onclick="window.location.href='carrinho.html'">Enviar Pedido</button>
+            </div>
+            <div style="display: flex; align-items: center; padding: 10px;">
+                <img src="img/Logo.jpg" alt="Loja de Eletrônicos" style="max-width: 200px; margin-right: 20px;">
+                <p style="color: #fff; font-size: 14px; font-family: 'Roboto', sans-serif;">Revise e envie seu pedido de eletrônicos.</p>
+            </div>
+        </div>
+
+        <div class="conteudo">
+            <h2>Carrinho de Compras</h2>
+            <ul id="carrinho-lista" class="lista-itens">
+                <!-- Itens do carrinho serão exibidos aqui -->
+            </ul>
+            <div id="total-carrinho" style="font-size: 18px; font-weight: bold; color: #2e8b57; margin-bottom: 20px;">
+                Total: R$ 0,00
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button id="limpar-carrinho" style="padding: 10px 20px; background-color: #d32f2f; color: white; border: none; border-radius: 5px; cursor: pointer;">Limpar Carrinho</button>
+                <button id="enviar-pedido" style="padding: 10px 20px; background-color: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer;">Enviar Pedido</button>
+            </div>
+        </div>
+
+        <!-- Pop-up de cadastro -->
+        <div id="cadastro-popup" class="popup" style="display: none;">
+            <div class="popup-content">
+                <h3>Cadastro do Cliente</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="text" id="nome-cliente" placeholder="Nome" required>
+                    <input type="email" id="email-cliente" placeholder="E-mail" required>
+                    <input type="tel" id="telefone-cliente" placeholder="Telefone" required>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="confirmar-cadastro" style="padding: 10px 20px; background-color: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer;">Confirmar</button>
+                        <button id="cancelar-cadastro" style="padding: 10px 20px; background-color: #d32f2f; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const carrinho = JSON.parse(localStorage.getItem('carrinho')) || [];
+        const lista = document.getElementById('carrinho-lista');
+        const totalCarrinho = document.getElementById('total-carrinho');
+        const limparCarrinhoBtn = document.getElementById('limpar-carrinho');
+        const enviarPedidoBtn = document.getElementById('enviar-pedido');
+        const cadastroPopup = document.getElementById('cadastro-popup');
+        const confirmarCadastroBtn = document.getElementById('confirmar-cadastro');
+        const cancelarCadastroBtn = document.getElementById('cancelar-cadastro');
+
+        function atualizarCarrinho() {
+            lista.innerHTML = '';
+            let total = 0;
+            if (carrinho.length === 0) {
+                lista.innerHTML = '<li style="color: #333;">O carrinho está vazio.</li>';
+                totalCarrinho.textContent = 'Total: R$ 0,00';
+            } else {
+                carrinho.forEach(item => {
+                    const li = document.createElement('li');
+                    li.style.display = 'flex';
+                    li.style.alignItems = 'center';
+                    li.style.marginBottom = '10px';
+                    const totalItem = (item.quantidade * item.preco).toFixed(2);
+                    total += parseFloat(totalItem);
+                    li.innerHTML = `
+                        <img src="${item.imagem}" alt="${item.nome}" style="width: 50px; height: 50px; margin-right: 20px;">
+                        ${item.nome} - Quantidade: ${item.quantidade} - Preço Unitário: R$ ${item.preco.toFixed(2)} - Total: R$ ${totalItem}
+                    `;
+                    lista.appendChild(li);
+                });
+                totalCarrinho.textContent = `Total: R$ ${total.toFixed(2)}`;
+            }
+            console.log('Itens no carrinho:', carrinho);
+        }
+
+        atualizarCarrinho();
+
+        limparCarrinhoBtn.addEventListener('click', () => {
+            localStorage.removeItem('carrinho');
+            carrinho.length = 0;
+            atualizarCarrinho();
+            alert('Carrinho limpo!');
+        });
+
+        enviarPedidoBtn.addEventListener('click', () => {
+            if (carrinho.length === 0) {
+                alert('O carrinho está vazio. Adicione itens antes de enviar o pedido.');
+            } else {
+                cadastroPopup.style.display = 'flex';
+            }
+        });
+
+        confirmarCadastroBtn.addEventListener('click', () => {
+            const nome = document.getElementById('nome-cliente').value;
+            const email = document.getElementById('email-cliente').value;
+            const telefone = document.getElementById('telefone-cliente').value;
+
+            if (nome && email && telefone) {
+                const cliente = { nome, email, telefone };
+                localStorage.setItem('cliente', JSON.stringify(cliente));
+                alert(`Pedido enviado com sucesso, ${nome}! Obrigado por comprar conosco.`);
+                localStorage.removeItem('carrinho');
+                carrinho.length = 0;
+                atualizarCarrinho();
+                cadastroPopup.style.display = 'none';
+                document.getElementById('nome-cliente').value = '';
+                document.getElementById('email-cliente').value = '';
+                document.getElementById('telefone-cliente').value = '';
+            } else {
+                alert('Por favor, preencha todos os campos.');
+            }
+        });
+
+        cancelarCadastroBtn.addEventListener('click', () => {
+            cadastroPopup.style.display = 'none';
+            document.getElementById('nome-cliente').value = '';
+            document.getElementById('email-cliente').value = '';
+            document.getElementById('telefone-cliente').value = '';
+        });
+    </script>
+</body>
+</html>
